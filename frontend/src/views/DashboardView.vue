@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { CalendarDays, ListChecks, UserRound } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { http } from '@/services/http'
 import type { ApiResponse, ParticipationApplication, Period, TodoItem } from '@/types/api'
@@ -29,9 +30,21 @@ onMounted(async () => { try { periods.value = (await http.get<ApiResponse<Period
     <p><strong>我的状态：</strong>{{ myCurrentApplication ? studentApplicationStatus(myCurrentApplication) : '本期尚未报名' }}</p>
   </div>
   <div class="grid three">
-    <article class="metric-card"><span>账号类型</span><strong>{{ roleLabel }}</strong><small>基于后端权限判定</small></article>
-    <article class="metric-card"><span>当前期次</span><strong>{{ current?.shortName || '暂无' }}</strong><small>{{ current ? (auth.user?.accountType === 'STUDENT' ? studentPeriodLabel(current.status) : labelOf(current.status)) : '等待管理员创建' }}</small></article>
-    <article class="metric-card"><span>关键待办</span><strong>{{ todos.reduce((sum,item)=>sum+item.count,0) }}</strong><small>材料、通知与验收任务</small></article>
+    <article class="metric-card dashboard-metric">
+      <div class="dashboard-metric-top"><span>账号类型</span><span class="dashboard-metric-icon"><UserRound :size="18" aria-hidden="true" /></span></div>
+      <strong>{{ roleLabel }}</strong>
+      <small>基于后端权限判定</small>
+    </article>
+    <article class="metric-card dashboard-metric dashboard-metric-lilac">
+      <div class="dashboard-metric-top"><span>当前期次</span><span class="dashboard-metric-icon"><CalendarDays :size="18" aria-hidden="true" /></span></div>
+      <strong>{{ current?.shortName || '暂无' }}</strong>
+      <small>{{ current ? (auth.user?.accountType === 'STUDENT' ? studentPeriodLabel(current.status) : labelOf(current.status)) : '等待管理员创建' }}</small>
+    </article>
+    <article class="metric-card dashboard-metric dashboard-metric-mint">
+      <div class="dashboard-metric-top"><span>关键待办</span><span class="dashboard-metric-icon"><ListChecks :size="18" aria-hidden="true" /></span></div>
+      <strong>{{ todos.reduce((sum,item)=>sum+item.count,0) }}</strong>
+      <small>材料、通知与验收任务</small>
+    </article>
   </div>
   <section class="card"><header><h2>当前可办事项</h2></header><div class="card-body">
     <div v-if="todos.length" class="todo-list"><RouterLink v-for="todo in todos" :key="todo.type+String(todo.targetId||'')" :to="todo.route" class="todo-item"><span><strong>{{todo.title}}</strong><small>{{todo.description}}</small></span><b>{{todo.count}}</b></RouterLink></div>

@@ -16,7 +16,7 @@ const pages = computed(() => Math.max(1, Math.ceil(props.total / props.size)))
   </nav>
 </template>
 <style scoped>
-.pagination-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.pagination-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--card-border);background:#f2f7fd;font-size:13px;color:var(--muted)}
 .pagination-bar label,.pagination-buttons{display:flex;align-items:center;gap:10px}.pagination-bar select{width:auto;min-height:34px}.pagination-buttons{flex-wrap:wrap}
-@media(max-width:600px){.pagination-bar{align-items:flex-start;flex-direction:column}.pagination-buttons{width:100%;justify-content:space-between}}
+@media(max-width:600px){.pagination-bar{align-items:flex-start;flex-direction:column}.pagination-buttons{width:100%;justify-content:space-between}.pagination-bar select,.pagination-buttons .button{min-height:40px}}
 </style>

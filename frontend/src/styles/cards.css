@@ -1,0 +1,246 @@
+:root {
+  --card-surface: #f7faff;
+  --card-heading: #eaf2fc;
+  --card-border: #d2dfed;
+  --card-radius: 18px;
+  --card-shadow: 0 1px 2px #2549710a, 0 8px 22px -12px #25497130;
+}
+
+.hero,
+.card,
+.metric-card,
+.empty-state {
+  min-width: 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-surface);
+  box-shadow: var(--card-shadow);
+}
+
+.hero,
+.card > header {
+  background: var(--card-heading);
+}
+
+.card > header {
+  border-bottom-color: var(--card-border);
+}
+
+.empty-state {
+  padding: 28px 20px;
+  overflow-wrap: anywhere;
+  background: #eff6fd;
+}
+
+.card .empty-state:not(.card) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.empty-state h3 {
+  margin: 0 0 7px;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-state p + .button {
+  margin-top: 12px;
+}
+
+.review-card > .review-header {
+  flex-wrap: wrap;
+}
+
+.review-card .review-filters {
+  min-width: 0;
+}
+
+.review-card > .table-wrap {
+  margin-inline: 0;
+}
+
+.review-card table {
+  min-width: 660px;
+}
+
+.review-card th {
+  background: #eef4fb;
+}
+
+.review-card .empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-block: clamp(22px, 4vw, 42px);
+}
+
+.review-card .empty-state h3,
+.review-card .empty-state .button {
+  margin: 0;
+}
+
+.review-card .empty-state-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #dcecff;
+  color: #245a91;
+}
+
+.review-card .empty-state .button {
+  margin-top: 4px;
+}
+
+.review-card > .table-wrap:focus-visible,
+.notification-card[tabindex]:focus-visible,
+.reflection-card:focus-visible,
+.todo-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.period-card > header {
+  flex-wrap: wrap;
+}
+
+.period-card h2,
+.period-card dd {
+  overflow-wrap: anywhere;
+}
+
+.period-card .table-actions {
+  flex-wrap: wrap;
+}
+
+.period-card .period-stage {
+  margin-bottom: 5px;
+  background: #e1eaf3;
+  color: #465b73;
+}
+
+.period-card-current {
+  --card-surface: #f6fbfa;
+  --card-heading: #e6f5f3;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--card-surface), var(--card-surface)) padding-box,
+    linear-gradient(125deg, #a6b5e6, #87c9ba) border-box;
+}
+
+.period-card-current .period-stage {
+  background: #ccece5;
+  color: #185b54;
+}
+
+.period-card-archived {
+  --card-surface: #f2f6fb;
+  --card-heading: #ecf2f9;
+}
+
+.period-card dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-metric {
+  position: relative;
+  --metric-tint: #e0edff;
+  --metric-ink: #245993;
+  --metric-edge: #9abdeb;
+}
+
+.dashboard-metric-lilac {
+  --metric-tint: #ece5fb;
+  --metric-ink: #64468d;
+  --metric-edge: #c4afe8;
+}
+
+.dashboard-metric-mint {
+  --metric-tint: #ddf3ec;
+  --metric-ink: #226350;
+  --metric-edge: #91cdbd;
+}
+
+.dashboard-metric::before {
+  content: "";
+  position: absolute;
+  inset: 0 19px auto auto;
+  width: 27px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--metric-edge);
+}
+
+.dashboard-metric-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-metric .dashboard-metric-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--metric-tint);
+  color: var(--metric-ink);
+}
+
+.dashboard-metric strong {
+  overflow-wrap: anywhere;
+  font-size: clamp(24px, 2vw, 30px);
+  font-variant-numeric: tabular-nums;
+}
+
+.todo-item {
+  background: #fcfdff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .notification-card[tabindex]:hover,
+  .reflection-card:hover,
+  .todo-item:hover {
+    border-color: #9fbce0;
+    box-shadow: 0 6px 16px -10px #25497150;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .notification-card[tabindex],
+  .reflection-card,
+  .todo-item {
+    transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+  }
+
+  .notification-card[tabindex]:hover,
+  .reflection-card:hover,
+  .todo-item:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 850px) {
+  .review-card .review-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .review-card .review-search {
+    grid-column: 1 / -1;
+  }
+
+  .review-card .review-filters select {
+    min-width: 0;
+  }
+
+  .review-card .review-filters .button {
+    min-height: 40px;
+  }
+}

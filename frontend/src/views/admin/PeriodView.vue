@@ -49,7 +49,31 @@ onMounted(load)
   <div v-if="error" class="notice danger" role="alert">{{ error }}</div><div v-if="success" class="notice success" role="status">{{ success }}</div>
   <div v-if="loading" class="loading-state">正在加载期次…</div>
   <div v-else-if="!periods.length" class="empty-state card"><h3>尚未创建活动期次</h3><p>创建后可配置时间节点和照片范围，匹配规则在智能匹配工作台配置。</p><button class="button primary" @click="openCreate">创建首个期次</button></div>
-  <div v-else class="grid two"><article v-for="item in periods" :key="item.id" class="card period-card"><header><div><span class="tag">{{ labelOf(item.status) }}</span><h2>{{ item.name }}</h2><p>{{ item.shortName }}</p></div><div class="table-actions"><button class="button small secondary" :disabled="item.status === 'ARCHIVED'" @click="openEdit(item)">编辑</button><button v-if="item.status === 'ACCEPTANCE'" class="button small secondary" @click="openExtension(item)">延长提交窗口</button><button v-if="nextStatus(item)" class="button small primary" @click="openAdvance(item)">推进至{{ labelOf(nextStatus(item)) }}</button></div></header><div class="card-body"><dl><div><dt>报名时间</dt><dd>{{ datetime(item.registrationStart) }}<br />至 {{ datetime(item.registrationEnd) }}</dd></div><div><dt>确认截止</dt><dd>{{ datetime(item.confirmationDeadline) }}</dd></div><div><dt>帮扶开展</dt><dd>{{ datetime(item.trackingStart) }}<br />至 {{ datetime(item.trackingEnd) }}</dd></div><div><dt>验收时间</dt><dd>{{ datetime(item.acceptanceStart) }}<br />至 {{ datetime(item.acceptanceEnd) }}</dd></div><div><dt>照片范围</dt><dd>{{ item.photoMin }}—{{ item.photoMax }} 张</dd></div><div><dt>匹配权重</dt><dd>科目 {{ item.subjectWeight }} · 专业 {{ item.majorWeight }} · 年级 {{ item.gradeWeight }} · 风格 {{ item.learningStyleWeight }} · 性格 {{ item.personalityWeight }} · 绩点 {{ item.gpaGapWeight }}</dd></div></dl></div></article></div>
+  <div v-else class="grid two">
+    <article v-for="item in periods" :key="item.id" class="card period-card" :class="{
+      'period-card-current': item.status !== 'ENDED' && item.status !== 'ARCHIVED',
+      'period-card-archived': item.status === 'ARCHIVED',
+    }">
+      <header>
+        <div><span class="tag period-stage">{{ labelOf(item.status) }}</span><h2>{{ item.name }}</h2><p>{{ item.shortName }}</p></div>
+        <div class="table-actions">
+          <button class="button small secondary" :disabled="item.status === 'ARCHIVED'" @click="openEdit(item)">编辑</button>
+          <button v-if="item.status === 'ACCEPTANCE'" class="button small secondary" @click="openExtension(item)">延长提交窗口</button>
+          <button v-if="nextStatus(item)" class="button small primary" @click="openAdvance(item)">推进至{{ labelOf(nextStatus(item)) }}</button>
+        </div>
+      </header>
+      <div class="card-body">
+        <dl>
+          <div><dt>报名时间</dt><dd>{{ datetime(item.registrationStart) }}<br />至 {{ datetime(item.registrationEnd) }}</dd></div>
+          <div><dt>确认截止</dt><dd>{{ datetime(item.confirmationDeadline) }}</dd></div>
+          <div><dt>帮扶开展</dt><dd>{{ datetime(item.trackingStart) }}<br />至 {{ datetime(item.trackingEnd) }}</dd></div>
+          <div><dt>验收时间</dt><dd>{{ datetime(item.acceptanceStart) }}<br />至 {{ datetime(item.acceptanceEnd) }}</dd></div>
+          <div><dt>照片范围</dt><dd>{{ item.photoMin }}—{{ item.photoMax }} 张</dd></div>
+          <div><dt>匹配权重</dt><dd>科目 {{ item.subjectWeight }} · 专业 {{ item.majorWeight }} · 年级 {{ item.gradeWeight }} · 风格 {{ item.learningStyleWeight }} · 性格 {{ item.personalityWeight }} · 绩点 {{ item.gpaGapWeight }}</dd></div>
+        </dl>
+      </div>
+    </article>
+  </div>
 
   <dialog :open="showForm" class="modal wide-modal"><form @submit.prevent="save"><header><h2>{{ editingId ? '编辑期次' : '创建期次' }}</h2></header><div class="modal-body form-grid"><label>期次名称<input v-model.trim="form.name" required /></label><label>期次简称<input v-model.trim="form.shortName" required /></label><label>当前阶段<input :value="labelOf(form.status)" disabled /><small>阶段需通过带原因的阶段变更操作调整</small></label><span />
     <label>报名开始<input v-model="form.registrationStart" type="datetime-local" required /></label><label>报名结束<input v-model="form.registrationEnd" type="datetime-local" required /></label><label>匹配确认截止<input v-model="form.confirmationDeadline" type="datetime-local" required /></label><label>帮扶开展开始<input v-model="form.trackingStart" type="datetime-local" required /></label><label>帮扶开展结束<input v-model="form.trackingEnd" type="datetime-local" required /></label><label>验收开始<input v-model="form.acceptanceStart" type="datetime-local" required /></label><label>验收结束<input v-model="form.acceptanceEnd" type="datetime-local" required :disabled="form.status === 'ACCEPTANCE'" /><small v-if="form.status === 'ACCEPTANCE'">当前验收阶段请使用“延长提交窗口”并填写原因。</small></label><span />

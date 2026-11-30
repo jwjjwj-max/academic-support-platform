@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PaginationBar from '@/components/PaginationBar.vue'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ListFilter } from 'lucide-vue-next'
 import { http, apiErrorMessage } from '@/services/http'
 import type { ApiResponse, StudentProfile } from '@/types/api'
 import { labelOf } from '@/utils/labels'
@@ -52,7 +53,7 @@ onMounted(load)
 </script>
 
 <template>
-  <section class="card">
+  <section class="card review-card">
     <header class="review-header">
       <div><h2>学生账号审核</h2><p>注册和资料变更均由管理员人工审核</p></div>
       <div class="inline-filters review-filters">
@@ -66,11 +67,12 @@ onMounted(load)
     </header>
     <div v-if="error" class="notice danger">{{ error }}</div><div v-if="loading" class="loading-state">正在加载…</div>
     <div v-else-if="!students.length && !error" class="empty-state">
+      <span class="empty-state-icon"><ListFilter :size="20" aria-hidden="true" /></span>
       <h3>没有符合条件的学生</h3>
       <p>{{ status === 'PENDING' ? '待审核' : status ? labelOf(status) : '全部审核状态' }}<template v-if="keyword.trim()"> · 搜索「{{ keyword.trim() }}」</template></p>
       <button v-if="status" class="button ghost small" @click="status = ''; filterChanged()">查看全部审核状态</button>
     </div>
-    <div v-else class="table-wrap"><table><thead><tr><th>学生</th><th>学院 / 专业</th><th>年级</th><th>联系方式</th><th>状态</th><th>操作</th></tr></thead><tbody><tr v-for="item in students" :key="item.userId"><td><strong>{{ item.realName }}</strong><small>{{ item.studentNo }}</small></td><td>{{ item.college }}<small>{{ item.major }}</small></td><td>{{ item.grade }}</td><td>微信：{{ item.wechat }}<small>电话：{{ item.phone || '未填写' }}</small></td><td><span class="status-badge" :class="item.reviewStatus.toLowerCase()">{{ labelOf(item.reviewStatus) }}</span></td><td><div class="table-actions"><button class="button small secondary" @click="reviewTarget = item; decision = 'APPROVED'; reason = ''">审核</button><button class="button small ghost" @click="resetTarget = item">重置密码</button></div></td></tr></tbody></table></div>
+    <div v-else class="table-wrap" role="region" aria-label="学生审核名单" tabindex="0"><table><thead><tr><th>学生</th><th>学院 / 专业</th><th>年级</th><th>联系方式</th><th>状态</th><th>操作</th></tr></thead><tbody><tr v-for="item in students" :key="item.userId"><td><strong>{{ item.realName }}</strong><small>{{ item.studentNo }}</small></td><td>{{ item.college }}<small>{{ item.major }}</small></td><td>{{ item.grade }}</td><td>微信：{{ item.wechat }}<small>电话：{{ item.phone || '未填写' }}</small></td><td><span class="status-badge" :class="item.reviewStatus.toLowerCase()">{{ labelOf(item.reviewStatus) }}</span></td><td><div class="table-actions"><button class="button small secondary" @click="reviewTarget = item; decision = 'APPROVED'; reason = ''">审核</button><button class="button small ghost" @click="resetTarget = item">重置密码</button></div></td></tr></tbody></table></div>
     <PaginationBar :page="page" :size="size" :total="total" :loading="loading" @update:page="changePage" @update:size="changeSize" />
   </section>
   <dialog :open="Boolean(reviewTarget)" class="modal"><form @submit.prevent="submitReview"><header><h2>审核 {{ reviewTarget?.realName }}</h2></header><div class="modal-body"><label>审核结果<select v-model="decision"><option value="APPROVED">通过</option><option value="REJECTED">驳回</option></select></label><label v-if="decision === 'REJECTED'">驳回原因<textarea v-model="reason" required maxlength="500" /></label></div><footer><button type="button" class="button ghost" @click="reviewTarget = null">取消</button><button class="button primary" :disabled="submitting">确认审核</button></footer></form></dialog>

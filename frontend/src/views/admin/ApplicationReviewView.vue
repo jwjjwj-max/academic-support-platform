@@ -5,6 +5,7 @@ import SubjectEditor from '@/components/SubjectEditor.vue'
 import { MAJORS } from '@/constants/academic'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { isAxiosError } from 'axios'
+import { ListFilter } from 'lucide-vue-next'
 import { apiErrorMessage, http } from '@/services/http'
 import type { ApiResponse, ParticipationApplication, Period, SelectionStatus } from '@/types/api'
 import { applicationAdminPermissions } from '@/utils/application-stage'
@@ -255,7 +256,7 @@ onMounted(() => refresh())
         </select>
     </label></template>
   </ApplicationStatistics>
-  <section class="card">
+  <section class="card review-card">
     <header class="review-header">
       <div>
         <h2>报名审核与匹配池</h2>
@@ -285,11 +286,12 @@ onMounted(() => refresh())
     <div v-if="success" class="notice success action-feedback" role="status" aria-live="polite"><strong>操作已完成</strong><p>{{ success }}</p></div>
     <div v-if="loading" class="loading-state">正在加载…</div>
     <div v-else-if="!items.length && !error" class="empty-state">
+      <span class="empty-state-icon"><ListFilter :size="20" aria-hidden="true" /></span>
       <h3>没有符合条件的报名</h3>
       <p>{{ selectedPeriod?.name || '未选择期次' }} · {{ status ? labelOf(status) : '全部审核状态' }}<template v-if="keyword.trim()"> · 搜索「{{ keyword.trim() }}」</template></p>
       <button v-if="status" class="button ghost small" @click="status = ''; filterChanged()">查看全部审核状态</button>
     </div>
-    <div v-else-if="items.length" class="table-wrap">
+    <div v-else-if="items.length" class="table-wrap" role="region" aria-label="报名审核名单" tabindex="0">
       <table>
         <thead><tr><th>学生</th><th>身份 / 年级专业</th><th>报名累计绩点</th><th>手填科目</th><th>审核 / 入选</th><th>操作</th></tr></thead>
         <tbody>
