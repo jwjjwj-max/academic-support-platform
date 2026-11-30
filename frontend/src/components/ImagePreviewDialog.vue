@@ -5,10 +5,11 @@ import { apiErrorMessage } from '@/services/http'
 import { privateFileBlob } from '@/services/private-files'
 import type { PairPhoto } from '@/types/api'
 
-const props = defineProps<{ photo: PairPhoto | null }>()
+const props = defineProps<{ photo: PairPhoto | null; nativeModal?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const previewUrl = ref('')
+const dialog = ref<HTMLDialogElement>()
 const loading = ref(false)
 const progress = ref<number | null>(null)
 const error = ref('')
@@ -113,6 +114,11 @@ function handleDecodeError(event: Event) {
 }
 
 watch(() => props.photo, loadPreview, { immediate: true })
+watch(() => Boolean(props.photo), (open) => {
+  if (!props.nativeModal || !dialog.value) return
+  if (open && !dialog.value.open) dialog.value.showModal()
+  if (!open && dialog.value.open) dialog.value.close()
+}, { flush: 'post' })
 
 onBeforeUnmount(() => {
   cancelPreview()
@@ -123,11 +129,14 @@ onBeforeUnmount(() => {
 
 <template>
   <dialog
-    :open="Boolean(photo)"
+    ref="dialog"
+    :open="nativeModal ? undefined : Boolean(photo)"
     class="modal image-preview-modal"
+    :class="{ 'image-preview-native': nativeModal }"
     aria-label="站内图片预览"
     @click.self="emit('close')"
-    @keydown.esc.window="emit('close')"
+    @keydown.esc.window="!nativeModal && emit('close')"
+    @cancel.prevent="emit('close')"
   >
     <header>
       <div>
@@ -155,6 +164,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.image-preview-native[open]::before {
+  display: none;
+}
+
 .image-preview-state progress {
   width: min(220px, 100%);
   margin-top: 14px;

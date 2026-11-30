@@ -1,6 +1,8 @@
 package cn.edu.academic.support.material.service;
 
+import cn.edu.academic.support.application.mapper.ApplicationProfileSnapshotMapper;
 import cn.edu.academic.support.application.mapper.ParticipationApplicationMapper;
+import cn.edu.academic.support.application.model.ApplicationProfileSnapshot;
 import cn.edu.academic.support.application.model.ParticipationApplication;
 import cn.edu.academic.support.audit.service.AuditService;
 import cn.edu.academic.support.common.exception.BusinessException;
@@ -33,6 +35,7 @@ import java.util.*;
 public class MaterialService {
     private final SupportPairMapper pairMapper;
     private final ParticipationApplicationMapper applicationMapper;
+    private final ApplicationProfileSnapshotMapper snapshotMapper;
     private final ActivityPeriodMapper periodMapper;
     private final PairPhotoMapper photoMapper;
     private final PairReflectionMapper reflectionMapper;
@@ -57,7 +60,25 @@ public class MaterialService {
     public List<PairDetailResponse> adminList(Long periodId) {
         var query = Wrappers.<SupportPair>lambdaQuery().orderByDesc(SupportPair::getConfirmedAt);
         if (periodId != null) query.eq(SupportPair::getPeriodId, periodId);
-        return pairMapper.selectList(query).stream().map(pair -> response(pair, null, true)).toList();
+        List<SupportPair> pairs = pairMapper.selectList(query);
+        Set<Long> applicationIds = new HashSet<>();
+        for (SupportPair pair : pairs) {
+            applicationIds.add(pair.getNavigatorApplicationId());
+            applicationIds.add(pair.getClimberApplicationId());
+        }
+        Map<Long, String> studentNos = snapshotStudentNos(applicationIds);
+        return pairs.stream().map(pair -> response(pair, null, true, studentNos)).toList();
+    }
+
+    private Map<Long, String> snapshotStudentNos(Collection<Long> applicationIds) {
+        if (applicationIds.isEmpty()) return Map.of();
+        Map<Long, String> studentNos = new HashMap<>();
+        for (var snapshot : snapshotMapper.selectList(Wrappers.<ApplicationProfileSnapshot>lambdaQuery()
+                .select(ApplicationProfileSnapshot::getApplicationId, ApplicationProfileSnapshot::getStudentNo)
+                .in(ApplicationProfileSnapshot::getApplicationId, applicationIds))) {
+            studentNos.put(snapshot.getApplicationId(), snapshot.getStudentNo());
+        }
+        return studentNos;
     }
 
     @Transactional
@@ -205,6 +226,13 @@ public class MaterialService {
     }
 
     private PairDetailResponse response(SupportPair pair, Long viewerId, boolean admin) {
+        Map<Long, String> studentNos = admin
+                ? snapshotStudentNos(List.of(pair.getNavigatorApplicationId(), pair.getClimberApplicationId()))
+                : Map.of();
+        return response(pair, viewerId, admin, studentNos);
+    }
+
+    private PairDetailResponse response(SupportPair pair, Long viewerId, boolean admin, Map<Long, String> studentNos) {
         ActivityPeriod period = requiredPeriod(pair.getPeriodId());
         ParticipationApplication nav = applicationMapper.selectById(pair.getNavigatorApplicationId());
         ParticipationApplication climb = applicationMapper.selectById(pair.getClimberApplicationId());
@@ -232,8 +260,8 @@ public class MaterialService {
         boolean peers = "PEER".equals(pair.getMatchKind());
         return new PairDetailResponse(pair.getId(), pair.getPeriodId(), period.getName(), period.getStatus(), pair.getPairNo(), pair.getStatus(), pair.getConfirmedAt(),
                 pair.getCompletedAt(), pair.getAcceptanceNote(), pair.getEndedAt(), pair.getEndReason(), period.getPhotoMin(), period.getPhotoMax(),
-                new PairDetailResponse.Member(navUser.getId(), navUser.getDisplayName(), peers ? "PEER" : "NAVIGATOR"),
-                new PairDetailResponse.Member(climbUser.getId(), climbUser.getDisplayName(), peers ? "PEER" : "CLIMBER"), photos, reflections,
+                new PairDetailResponse.Member(navUser.getId(), navUser.getDisplayName(), peers ? "PEER" : "NAVIGATOR", studentNos.get(nav.getId())),
+                new PairDetailResponse.Member(climbUser.getId(), climbUser.getDisplayName(), peers ? "PEER" : "CLIMBER", studentNos.get(climb.getId())), photos, reflections,
                 canSubmit, canUploadPhoto, canSubmitReflection, canAccept, pair.getMatchKind());
     }
 

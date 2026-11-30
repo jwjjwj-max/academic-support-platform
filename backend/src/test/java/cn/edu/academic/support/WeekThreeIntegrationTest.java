@@ -1,6 +1,8 @@
 package cn.edu.academic.support;
 
+import cn.edu.academic.support.application.mapper.ApplicationProfileSnapshotMapper;
 import cn.edu.academic.support.application.mapper.ParticipationApplicationMapper;
+import cn.edu.academic.support.application.model.ApplicationProfileSnapshot;
 import cn.edu.academic.support.application.model.ParticipationApplication;
 import cn.edu.academic.support.audit.mapper.OperationLogMapper;
 import cn.edu.academic.support.common.exception.BusinessException;
@@ -21,6 +23,7 @@ import cn.edu.academic.support.security.AuthenticatedUser;
 import cn.edu.academic.support.user.mapper.UserAccountMapper;
 import cn.edu.academic.support.user.model.UserAccount;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,12 +47,43 @@ class WeekThreeIntegrationTest {
     @Autowired ActivityPeriodMapper periodMapper;
     @Autowired PeriodService periodService;
     @Autowired ParticipationApplicationMapper applicationMapper;
+    @Autowired ApplicationProfileSnapshotMapper snapshotMapper;
     @Autowired SupportPairMapper pairMapper;
     @Autowired PairPhotoMapper photoMapper;
     @Autowired PairReflectionMapper reflectionMapper;
     @Autowired PairMaterialHistoryMapper historyMapper;
     @Autowired OperationLogMapper logMapper;
     @Autowired PasswordEncoder encoder;
+    @Autowired ObjectMapper objectMapper;
+
+    @Test
+    void materialListShowsSnapshotStudentNumbersOnlyToAdministrators() {
+        Scenario s = scenario("snapshot-numbers");
+        snapshot(s.pair.getNavigatorApplicationId(), s.navigator, "T001");
+        snapshot(s.pair.getClimberApplicationId(), s.climber, "T002");
+
+        var adminPair = materialService.adminList(s.period.getId()).getFirst();
+        assertThat(adminPair.navigator().studentNo()).isEqualTo("T001");
+        assertThat(adminPair.climber().studentNo()).isEqualTo("T002");
+        var studentPair = objectMapper.valueToTree(materialService.mine(s.navigator.getId()).getFirst());
+        assertThat(studentPair.path("navigator").has("studentNo")).isFalse();
+        assertThat(studentPair.path("climber").has("studentNo")).isFalse();
+    }
+
+    private void snapshot(Long applicationId, UserAccount user, String studentNo) {
+        var snapshot = new ApplicationProfileSnapshot();
+        snapshot.setApplicationId(applicationId);
+        snapshot.setStudentUserId(user.getId());
+        snapshot.setProfileVersion(1);
+        snapshot.setStudentNo(studentNo);
+        snapshot.setRealName(user.getDisplayName());
+        snapshot.setCollege("测试学院");
+        snapshot.setMajor("软件工程");
+        snapshot.setGrade(2025);
+        snapshot.setWechat("test");
+        snapshot.setSnapshotAt(LocalDateTime.now());
+        snapshotMapper.insert(snapshot);
+    }
 
     @Test
     void photoReflectionAndManualAcceptanceFormAuditedClosedLoop() {

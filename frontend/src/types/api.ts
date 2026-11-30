@@ -208,7 +208,7 @@ export interface MatchingRoundView {
   adjustments: Array<{ administrator: string; reason: string; time: string; before: number[]; after: number[] }>
 }
 
-export interface PairMember { userId: number; name: string; role: 'NAVIGATOR' | 'CLIMBER' | 'PEER' }
+export interface PairMember { userId: number; name: string; role: 'NAVIGATOR' | 'CLIMBER' | 'PEER'; studentNo?: string }
 export interface PairPhoto {
   id: number; uploaderId: number; uploaderName: string; originalFilename: string; mimeType: string; fileSize: number
   description?: string; status: string; revisionNo: number; submittedAt: string; peerConfirmedAt?: string; reviewedAt?: string
