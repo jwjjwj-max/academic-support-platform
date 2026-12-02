@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { BookOpenCheck } from 'lucide-vue-next'
 import notebook from '@/assets/campus-notebook.webp'
+import { APP_NAME } from '@/constants/branding'
 
 defineProps<{ wide?: boolean }>()
 </script>
@@ -11,7 +12,7 @@ defineProps<{ wide?: boolean }>()
       <div class="auth-notebook">
         <div class="auth-brand">
           <span class="auth-brand-mark"><BookOpenCheck :size="23" aria-hidden="true" /></span>
-          <div><strong>学业帮扶智慧平台</strong><small>单学院试运行版</small></div>
+          <div><strong>{{ APP_NAME }}</strong><small>单学院试运行版</small></div>
         </div>
         <img class="auth-notebook-art" :src="notebook" alt="" width="320" height="320" />
       </div>

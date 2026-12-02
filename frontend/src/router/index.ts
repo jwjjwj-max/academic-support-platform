@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { APP_NAME } from '@/constants/branding'
 import type { AccountType } from '@/types/api'
 
 const router = createRouter({
@@ -36,7 +37,7 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  document.title = `${String(to.meta.title || '学业帮扶')}｜学业帮扶智慧平台`
+  document.title = to.meta.title ? `${String(to.meta.title)}｜${APP_NAME}` : APP_NAME
   if (to.meta.public) return true
   const auth = useAuthStore()
   if (!auth.token) return { path: '/login', query: { redirect: to.fullPath } }

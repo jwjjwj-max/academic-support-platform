@@ -4,6 +4,7 @@ import { onClickOutside } from '@vueuse/core'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { Award, Bell, CalendarDays, ChevronDown, ClipboardCheck, FileClock, FileSpreadsheet, GitMerge, Home, Images, LogOut, Menu, Send, ShieldCheck, UserRound, Users, X } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
+import { APP_NAME } from '@/constants/branding'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -61,7 +62,7 @@ function logout() { auth.logout(); router.replace('/login') }
 <template>
   <div class="app-shell">
     <aside class="sidebar" :class="{ open: menuOpen }">
-      <div class="brand"><span class="brand-mark">1+1</span><span><strong>学业帮扶平台</strong><small>学院试运行系统</small></span></div>
+      <div class="brand"><span class="brand-mark">1+1</span><span><strong>{{ APP_NAME }}</strong><small>学院试运行系统</small></span></div>
       <button class="mobile-close" aria-label="关闭菜单" @click="menuOpen = false"><X :size="20" /></button>
       <nav aria-label="主导航">
         <RouterLink v-for="item in items" :key="item.to" :to="item.to" @click="menuOpen = false">
@@ -73,7 +74,7 @@ function logout() { auth.logout(); router.replace('/login') }
     <main class="main-column">
       <header class="topbar">
         <button class="menu-button" aria-label="打开菜单" @click="menuOpen = true"><Menu :size="20" /></button>
-        <div class="topbar-title"><h1>{{ route.meta.title }}</h1><p>学业帮扶智慧平台</p></div>
+        <div class="topbar-title"><h1>{{ route.meta.title }}</h1><p>{{ APP_NAME }}</p></div>
         <div v-if="auth.user" ref="accountMenu" class="account-menu" @keydown.esc="dismissAccountMenu" @focusout="closeAccountOnBlur">
           <button ref="accountTrigger" class="account-trigger" type="button"
             :aria-label="`账号菜单，${auth.user.displayName}`" :aria-expanded="accountOpen"
